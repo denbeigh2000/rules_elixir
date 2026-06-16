@@ -1,0 +1,10 @@
+load("@rules_elixir//:defs.bzl", "elixir_app")
+
+# Minimal app built against a *prebuilt* relocatable OTP + *precompiled* Elixir --
+# neither is compiled from source. Fill in the MODULE.bazel placeholders to build.
+elixir_app(
+    app_name = "prebuilt_otp_demo",
+    app_version = "0.1.0",
+    srcs = glob(["lib/**/*.ex"]),
+    visibility = ["//visibility:public"],
+)

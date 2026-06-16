@@ -1,0 +1,83 @@
+module(
+    name = "prebuilt_otp",
+    version = "0.1.0",
+)
+
+bazel_dep(
+    name = "rules_erlang",
+    version = "4.0.0-beta.1",
+)
+local_path_override(
+    module_name = "rules_erlang",
+    path = "/home/discord/rules_erlang_2",
+)
+bazel_dep(
+    name = "rules_elixir",
+    version = "0.1.0",
+)
+local_path_override(
+    module_name = "rules_elixir",
+    path = "../..",
+)
+
+# --- Prebuilt, relocatable OTP (no source build) ---------------------------------
+# FILL IN: url/sha256 of a relocatable OTP tarball produced by an `erlang_build`
+# `//...:otp-<name>_build` target (see README.md), plus the arch/exec constraints
+# the prebuilt targets. Both *_compatible_with are mandatory for prebuilt OTP.
+erlang_config = use_extension(
+    "@rules_erlang//bzlmod:extensions.bzl",
+    "erlang_config",
+)
+erlang_config.erlang_from_prebuilt_tarball(
+    name = "prebuilt",
+    version = "26.2",
+    url = "PLACEHOLDER_OTP_TARBALL_URL",  # e.g. https://example.com/otp-26.2-linux-x86_64.tar.gz
+    sha256 = "PLACEHOLDER_OTP_TARBALL_SHA256",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+)
+use_repo(
+    erlang_config,
+    "erlang_config",
+)
+
+# --- Precompiled Elixir (no source build), validated against the prebuilt OTP ----
+# FILL IN: url/sha256/strip_prefix of a precompiled Elixir release archive that has
+# bin/ + lib/ at its root (e.g. the elixir release "Precompiled" asset).
+elixir_config = use_extension(
+    "@rules_elixir//bzlmod:extensions.bzl",
+    "elixir_config",
+)
+elixir_config.internal_elixir_from_prebuilt(
+    name = "prebuilt",
+    version = "1.16.1",
+    url = "PLACEHOLDER_ELIXIR_RELEASE_URL",  # e.g. https://example.com/elixir-1.16.1-otp-26.zip
+    sha256 = "PLACEHOLDER_ELIXIR_RELEASE_SHA256",
+    strip_prefix = "",  # set if the archive nests bin/ + lib/ under a directory
+    otp = "prebuilt",
+    erlang_version = "26.2",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+)
+use_repo(
+    elixir_config,
+    "elixir_config",
+)
+
+register_toolchains(
+    "@erlang_config//prebuilt:toolchain_major",
+    "@erlang_config//prebuilt:toolchain_major_minor",
+    "@elixir_config//prebuilt:toolchain",
+)
