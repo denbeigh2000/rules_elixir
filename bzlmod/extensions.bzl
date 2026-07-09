@@ -71,9 +71,8 @@ elixir_build(
     visibility = ["//visibility:public"],
 )
 
-# Package the built runtime as a hostable tarball -- bazel build
-# @elixir_source_{name}//:elixir_tarball -- for use with
-# internal_elixir_from_prebuilt elsewhere, avoiding recompilation.
+# Package the built runtime as a tarball, useful for avoiding unnecessary
+# rebuilds. Exposed as @elixir_source_{name}//:elixir_tarball
 elixir_prebuilt_tarball(
     name = "elixir_tarball",
     elixir = ":elixir_build",
@@ -120,9 +119,8 @@ elixir_build(
     visibility = ["//visibility:public"],
 )
 
-# Package the built runtime as a hostable tarball -- bazel build
-# @elixir_source_{name}//:elixir_tarball -- for use with
-# internal_elixir_from_prebuilt elsewhere, avoiding recompilation.
+# Package the built runtime as a tarball, useful for avoiding unnecessary
+# rebuilds. Exposed as @elixir_source_{name}//:elixir_tarball
 elixir_prebuilt_tarball(
     name = "elixir_tarball",
     elixir = ":elixir_build",
