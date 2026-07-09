@@ -16,6 +16,27 @@ load(
 DEFAULT_ELIXIR_VERSION = "1.15.0"
 DEFAULT_ELIXIR_SHA256 = "0f4df7574a5f300b5c66f54906222cd46dac0df7233ded165bc8e80fd9ffeb7a"
 
+# BUILD file for an @elixir_source_<name> repo that compiles Elixir from source.
+# Shared by the http_archive and github_release loops. Format keys: erlang_config_repo, otp, name.
+_ELIXIR_SOURCE_BUILD_FILE = """
+load("@rules_elixir//private:elixir_build.bzl", "elixir_build", "elixir_prebuilt_tarball")
+
+elixir_build(
+    name = "elixir_build",
+    srcs = glob(["**/*"]),
+    otp = "@@{erlang_config_repo}//{otp}:otp-{otp}",
+    visibility = ["//visibility:public"],
+)
+
+# Package the built runtime as a tarball, useful for avoiding unnecessary
+# rebuilds. Exposed as @elixir_source_{name}//:elixir_tarball
+elixir_prebuilt_tarball(
+    name = "elixir_tarball",
+    elixir = ":elixir_build",
+    visibility = ["//visibility:public"],
+)
+"""
+
 def _elixir_config(ctx):
     # Resolve the canonical repo name for @erlang_config so we can reference
     # it from generated http_archive repos (which don't have it in their
@@ -41,7 +62,6 @@ def _elixir_config(ctx):
             target_compatible_withs[elixir.name] = [str(l) for l in elixir.target_compatible_with]
             exec_compatible_withs[elixir.name] = [str(l) for l in elixir.exec_compatible_with]
 
-
         for elixir in mod.tags.internal_elixir_from_http_archive:
             types[elixir.name] = INSTALLATION_TYPE_INTERNAL
             versions[elixir.name] = elixir.version
@@ -61,24 +81,7 @@ def _elixir_config(ctx):
                 url = elixir.url,
                 sha256 = elixir.sha256,
                 strip_prefix = elixir.strip_prefix,
-                build_file_content = """
-load("@rules_elixir//private:elixir_build.bzl", "elixir_build", "elixir_prebuilt_tarball")
-
-elixir_build(
-    name = "elixir_build",
-    srcs = glob(["**/*"]),
-    otp = "@@{erlang_config_repo}//{otp}:otp-{otp}",
-    visibility = ["//visibility:public"],
-)
-
-# Package the built runtime as a tarball, useful for avoiding unnecessary
-# rebuilds. Exposed as @elixir_source_{name}//:elixir_tarball
-elixir_prebuilt_tarball(
-    name = "elixir_tarball",
-    elixir = ":elixir_build",
-    visibility = ["//visibility:public"],
-)
-""".format(
+                build_file_content = _ELIXIR_SOURCE_BUILD_FILE.format(
                     erlang_config_repo = erlang_config_repo,
                     otp = elixir.otp,
                     name = elixir.name,
@@ -109,24 +112,7 @@ elixir_prebuilt_tarball(
                 url = url,
                 sha256 = elixir.sha256,
                 strip_prefix = strip_prefix,
-                build_file_content = """
-load("@rules_elixir//private:elixir_build.bzl", "elixir_build", "elixir_prebuilt_tarball")
-
-elixir_build(
-    name = "elixir_build",
-    srcs = glob(["**/*"]),
-    otp = "@@{erlang_config_repo}//{otp}:otp-{otp}",
-    visibility = ["//visibility:public"],
-)
-
-# Package the built runtime as a tarball, useful for avoiding unnecessary
-# rebuilds. Exposed as @elixir_source_{name}//:elixir_tarball
-elixir_prebuilt_tarball(
-    name = "elixir_tarball",
-    elixir = ":elixir_build",
-    visibility = ["//visibility:public"],
-)
-""".format(
+                build_file_content = _ELIXIR_SOURCE_BUILD_FILE.format(
                     erlang_config_repo = erlang_config_repo,
                     otp = elixir.otp,
                     name = elixir.name,
